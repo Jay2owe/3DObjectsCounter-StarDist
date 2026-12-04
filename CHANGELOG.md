@@ -4,6 +4,14 @@ All notable changes to 3D Objects Counter - StarDist are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows `VERSIONING.md`.
 
+## [2.0.2] - 2026-12-04
+
+### Fixed
+
+- On a Mac with an Apple chip, 2D detection failed with "Could not load TensorFlow" and the plugin advised reinstalling the runtime, which could never help: the pinned TensorFlow 1.15 has native code only for Intel Macs, and Fiji was running on Apple-chip Java. The plugin now checks for this before loading TensorFlow. If the Fiji folder has Intel Java (Fiji's macOS x86-64 download), it offers to restart Fiji in Intel mode under Rosetta; otherwise it explains how to get that download. Detection results are unchanged.
+
+Tested against the pinned runtime: StarDist 0.3.0, TrackMate-StarDist 1.2.1, CSBDeep 0.6.0, TensorFlow 1.15.0.
+
 ## [2.0.1] - 2026-12-04
 
 ### Fixed

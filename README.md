@@ -57,7 +57,7 @@ hidden inside it.
 
 ## Installation
 
-**GitHub release.** Download `3D_Objects_Counter_StarDist-2.0.1.jar` from the
+**GitHub release.** Download `3D_Objects_Counter_StarDist-2.0.2.jar` from the
 [latest release](https://github.com/Jay2owe/3DObjectsCounter-StarDist/releases/latest), copy it into
 Fiji's `plugins/` folder, and restart Fiji. Run `Analyze > 3D Objects Counter - StarDist`. If the
 detector runtime is absent, press
@@ -81,14 +81,19 @@ the plugin installer does not currently apply it automatically.
 (Apple-chip Java) folder and refuses to load again. The plugin deletes that flag
 once automatically before the next 2D run; if Fiji crashes again, the log names
 the flag to delete by hand for one more try. The pinned TensorFlow 1.15 is built
-for Intel processors, so 2D mode may not run on a Mac with an Apple chip.
+for Intel processors, so on a Mac with an Apple chip 2D mode needs Fiji running
+in Intel mode (Rosetta). If Fiji is running on Apple-chip Java, the plugin stops
+before loading TensorFlow. When the Fiji folder includes Intel Java (Fiji's
+macOS x86-64 download does), it offers to restart Fiji in Intel mode; by hand,
+select Fiji.app in Finder, choose Get Info and tick "Open using Rosetta".
+Otherwise it explains how to get Fiji's Intel download.
 
 **Update site.** In Fiji, choose `Help > Update... > Manage Update Sites`, add
 `https://sites.imagej.net/3DObjectsCounter-StarDist/`, enable it, apply changes, and restart Fiji.
 The GitHub release JAR above remains available for manual installation.
 
 **From source.** Build the plugin as described below, copy
-`target/3D_Objects_Counter_StarDist-2.0.1.jar` into Fiji's `plugins/` folder, and restart Fiji.
+`target/3D_Objects_Counter_StarDist-2.0.2.jar` into Fiji's `plugins/` folder, and restart Fiji.
 
 ## Building
 
@@ -101,7 +106,7 @@ checks, and shade a private copy of core into the plugin JAR:
 ```
 
 On Windows use `mvnw.cmd -B -f build/pom.xml clean verify`. The deployable artifact is
-`target/3D_Objects_Counter_StarDist-2.0.1.jar`; `-sources`, `-tests` and `original-*` JARs are not
+`target/3D_Objects_Counter_StarDist-2.0.2.jar`; `-sources`, `-tests` and `original-*` JARs are not
 Fiji plugins.
 
 ## Use
@@ -202,8 +207,8 @@ are not expected to agree — use whichever matches the data, not both as a cros
 
 Please cite this plugin and the methods it builds on:
 
-- Malcolm, J. (2026). *3D Objects Counter - StarDist* (Version 2.0.1)
-  [Computer software]. [Version DOI](https://doi.org/10.5281/zenodo.24834016).
+- Malcolm, J. (2026). *3D Objects Counter - StarDist* (Version 2.0.2)
+  [Computer software]. [Release](https://github.com/Jay2owe/3DObjectsCounter-StarDist/releases/tag/v2.0.2).
 - Schmidt, Weigert, Broaddus & Myers (2018) *Cell Detection with Star-convex Polygons*. MICCAI.
 - Weigert, Schmidt, Haase, Sugawara & Myers (2020) *Star-convex Polyhedra for 3D
   Object Detection and Segmentation in Microscopy*. WACV.

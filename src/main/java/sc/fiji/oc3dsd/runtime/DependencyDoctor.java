@@ -93,6 +93,9 @@ public final class DependencyDoctor {
 
     /** Compatibility overload; {@code ignoredUpdateService} is intentionally unused. */
     public static boolean verify(boolean interactive, Object ignoredUpdateService) {
+        // Before any runtime repair: on Apple-chip Java no repair can make
+        // TensorFlow 1.15 load, so offering one only starts a reinstall loop.
+        if (AppleChipJava.blocks2D(interactive)) return false;
         String problem = diagnosis();
         if (problem == null) {
             TensorFlowCrashSentinel.clearIfStale();
