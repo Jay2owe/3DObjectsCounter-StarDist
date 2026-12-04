@@ -19,6 +19,7 @@ repository-code: "https://github.com/Jay2owe/3DObjectsCounter-StarDist"
 url: "https://github.com/Jay2owe/3DObjectsCounter-StarDist"
 version: 2.0.2
 date-released: "2026-12-04"
+doi: "10.5281/zenodo.24838266"
 keywords:
   - ImageJ
   - Fiji
