@@ -4,6 +4,15 @@ All notable changes to 3D Objects Counter - StarDist are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows `VERSIONING.md`.
 
+## [2.0.1] - 2026-12-04
+
+### Fixed
+
+- On macOS the leftover TensorFlow crash flag was never cleared automatically, so 2D detection failed on every run with "Could not load TensorFlow". The plugin looked for the flag in `lib/macosx`, but TensorFlow writes it to `lib/macos64` (Intel Java) or `lib/macos-arm64` (Apple-chip Java). The folder name now comes from Fiji's updater, as TensorFlow's own loader does. Detection results are unchanged.
+- When TensorFlow crashes again after the automatic clear, the log no longer points to `Edit > Options > TensorFlow`, which fails on Fiji's Java 21. It now names the flag file to delete for one more try and notes that the pinned TensorFlow is built for Intel processors.
+
+Tested against the pinned runtime: StarDist 0.3.0, TrackMate-StarDist 1.2.1, CSBDeep 0.6.0, TensorFlow 1.15.0.
+
 ## [2.0.0] - 2026-10-03
 
 ### Added

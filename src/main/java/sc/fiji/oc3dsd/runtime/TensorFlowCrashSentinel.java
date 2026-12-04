@@ -1,7 +1,11 @@
 package sc.fiji.oc3dsd.runtime;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import ij.IJ;
@@ -77,10 +81,7 @@ public final class TensorFlowCrashSentinel {
                             + "TensorFlow, the TensorFlow install itself is at fault, not a stale flag.");
                     return true;
                 case REPEATED:
-                    IJ.log("StarDist: a TensorFlow crash flag reappeared after an automatic clear, "
-                            + "so the crash is genuine and repeatable. Leaving it in place. Use "
-                            + "Edit > Options > TensorFlow... to select a working TensorFlow version, "
-                            + "then restart Fiji.");
+                    IJ.log(repeatedCrashMessage(new File(nativeDir, SENTINEL_NAME)));
                     return false;
                 case NONE:
                 default:
@@ -90,6 +91,21 @@ public final class TensorFlowCrashSentinel {
             // Best-effort: sentinel handling must never break StarDist itself.
             return false;
         }
+    }
+
+    /**
+     * Log text for a crash flag that came back after the automatic clear. It does
+     * not point to Edit > Options > TensorFlow: that tool fails on Fiji's Java 21
+     * (ClassCastException in TensorFlowUtil.getTensorFlowJARVersion).
+     */
+    static String repeatedCrashMessage(File sentinel) {
+        return "StarDist: TensorFlow crashed Fiji again after its crash flag was cleared, so "
+                + "TensorFlow does not run on this computer as installed and 2D StarDist "
+                + "detection is unavailable. If the crash may have been a one-off (for example "
+                + "Fiji was force-quit while loading), quit Fiji, delete "
+                + sentinel.getAbsolutePath() + " and try once more. The TensorFlow version "
+                + "StarDist uses is built for Intel processors; on a Mac with an Apple chip it "
+                + "may not run at all.";
     }
 
     /**
@@ -188,33 +204,83 @@ public final class TensorFlowCrashSentinel {
         if (fijiDir == null) {
             return null;
         }
-        String sub = platformSubdir();
-        if (sub == null) {
-            return null;
-        }
-        File dir = new File(new File(fijiDir, "lib"), sub);
-        return dir.isDirectory() ? dir : null;
+        return nativeLibDir(fijiDir, platformSubdirCandidates(updaterPlatform(),
+                System.getProperty("os.name"), System.getProperty("os.arch")));
     }
 
-    static String platformSubdir() {
-        String os = System.getProperty("os.name");
-        os = os == null ? "" : os.toLowerCase(Locale.ROOT);
-        boolean is64 = is64Bit();
-        if (os.contains("win")) {
-            return is64 ? "win64" : "win32";
+    /** First existing {@code lib/<candidate>} folder under the Fiji directory. */
+    static File nativeLibDir(File fijiDir, List<String> candidates) {
+        if (fijiDir == null) {
+            return null;
         }
-        if (os.contains("mac") || os.contains("darwin")) {
-            return "macosx";
-        }
-        if (os.contains("nux") || os.contains("nix") || os.contains("aix")) {
-            return is64 ? "linux64" : "linux32";
+        File lib = new File(fijiDir, "lib");
+        for (String sub : candidates) {
+            File dir = new File(lib, sub);
+            if (dir.isDirectory()) {
+                return dir;
+            }
         }
         return null;
     }
 
-    private static boolean is64Bit() {
-        String arch = System.getProperty("os.arch");
-        return arch == null || arch.contains("64");
+    /**
+     * Folder names imagej-tensorflow may have written its crash flag into, most
+     * likely first. imagej-tensorflow uses {@code lib/<UpdaterUtil.getPlatform()>};
+     * that name is asked for directly, then derived with the same rules
+     * (macOS: {@code macos64} on Intel Java, {@code macos-arm64} on Apple Silicon
+     * Java), then the legacy names older Fiji installs used.
+     */
+    static List<String> platformSubdirCandidates(String updaterPlatform, String osName, String osArch) {
+        Set<String> names = new LinkedHashSet<>();
+        if (updaterPlatform != null && !updaterPlatform.trim().isEmpty()) {
+            names.add(updaterPlatform.trim());
+        }
+        String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "");
+        String arch = osArch == null ? "" : osArch.toLowerCase(Locale.ROOT);
+        String archSuffix = archSuffix(arch);
+        if (os.startsWith("win")) {
+            names.add("win" + archSuffix);
+            names.add(arch.contains("64") ? "win64" : "win32");
+        } else if (os.startsWith("mac") || os.contains("darwin")) {
+            names.add("macos" + archSuffix);
+            names.add("macosx");
+        } else if (os.startsWith("linux") || os.contains("nix") || os.contains("aix")) {
+            names.add("linux" + archSuffix);
+            names.add(arch.contains("64") ? "linux64" : "linux32");
+        }
+        return new ArrayList<>(names);
+    }
+
+    /** Same architecture suffixes as imagej-updater's {@code Platforms.current()}. */
+    private static String archSuffix(String arch) {
+        switch (arch) {
+            case "aarch32":
+                return "-arm32";
+            case "aarch64":
+            case "arm64":
+                return "-arm64";
+            case "i386":
+            case "i486":
+            case "i586":
+            case "i686":
+            case "x86":
+            case "x86-32":
+            case "x86_32":
+                return "32";
+            default:
+                return arch.contains("64") || arch.isEmpty() ? "64" : "32";
+        }
+    }
+
+    /** The platform name imagej-tensorflow itself uses, or null outside Fiji. */
+    private static String updaterPlatform() {
+        try {
+            Class<?> util = Class.forName("net.imagej.updater.util.UpdaterUtil");
+            Object platform = util.getMethod("getPlatform").invoke(null);
+            return platform instanceof String ? (String) platform : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static void createQuietly(File file) {

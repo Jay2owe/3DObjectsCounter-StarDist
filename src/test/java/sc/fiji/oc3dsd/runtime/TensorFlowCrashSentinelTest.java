@@ -113,6 +113,47 @@ public class TensorFlowCrashSentinelTest {
         // success path of every StarDist run and must never be what breaks it.
     }
 
+    /**
+     * A Mac Fiji on Intel Java writes the flag to lib/macos64 (imagej-updater's
+     * platform name). The sentinel used to look only in lib/macosx, so on a Mac
+     * the stale flag was never found and StarDist stayed blocked.
+     */
+    @Test
+    public void findsTheMacFolderTensorFlowActuallyWritesTo() throws IOException {
+        File fiji = temp.newFolder("Fiji");
+        File macos64 = new File(fiji, "lib/macos64");
+        assertTrue(macos64.mkdirs());
+
+        assertEquals(macos64, TensorFlowCrashSentinel.nativeLibDir(fiji,
+                TensorFlowCrashSentinel.platformSubdirCandidates(null, "Mac OS X", "x86_64")));
+    }
+
+    @Test
+    public void namesMacFoldersTheWayTheFijiUpdaterDoes() {
+        assertEquals("macos64", TensorFlowCrashSentinel
+                .platformSubdirCandidates(null, "Mac OS X", "x86_64").get(0));
+        assertEquals("macos-arm64", TensorFlowCrashSentinel
+                .platformSubdirCandidates(null, "Mac OS X", "aarch64").get(0));
+        assertTrue("legacy installs still covered", TensorFlowCrashSentinel
+                .platformSubdirCandidates(null, "Mac OS X", "aarch64").contains("macosx"));
+        assertEquals("win64", TensorFlowCrashSentinel
+                .platformSubdirCandidates(null, "Windows 11", "amd64").get(0));
+        assertEquals("linux64", TensorFlowCrashSentinel
+                .platformSubdirCandidates(null, "Linux", "amd64").get(0));
+        assertEquals("the updater's own answer wins", "macos-arm64", TensorFlowCrashSentinel
+                .platformSubdirCandidates("macos-arm64", "Mac OS X", "x86_64").get(0));
+    }
+
+    @Test
+    public void repeatedCrashMessageNamesTheFlagAndNotTheBrokenOptionsTool() {
+        File sentinel = new File(temp.getRoot(), "lib/macos64/.crashed");
+        String message = TensorFlowCrashSentinel.repeatedCrashMessage(sentinel);
+
+        assertTrue(message.contains(sentinel.getAbsolutePath()));
+        assertFalse("Edit > Options > TensorFlow fails on Java 21",
+                message.contains("Options > TensorFlow"));
+    }
+
     private static File touch(File dir, String name) throws IOException {
         File file = new File(dir, name);
         if (!file.isFile() && !file.createNewFile()) {

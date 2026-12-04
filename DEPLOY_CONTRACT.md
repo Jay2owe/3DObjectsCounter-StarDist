@@ -7,6 +7,8 @@ source release archived by the existing Zenodo integration. This is the user's
 standing deployment instruction for this repository. An explicit `local`,
 `test`, or `candidate` request stops before public upload.
 
+<!-- deploy-doc-surfaces: {"update": ["README.md", "CHANGELOG.md", "CITATION.cff", "STARDIST3D.md", "LICENSING.md", "runtime-core/README.md"], "ignore": ["VERSIONING.md"]} -->
+
 <!-- deploy-required-channels: ["local-fiji", "imagej-update-site", "github-release", "zenodo"] -->
 
 ## Source and artifact identity

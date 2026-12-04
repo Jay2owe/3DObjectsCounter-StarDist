@@ -71,6 +71,11 @@ public class RelocationAuditTest {
         AUDITED.put("ModelResolver.java :: getResourceAsStream :: resource",
                 "Both fluorescence model resources live inside the provided"
                         + " StarDist jar, which is never shaded into this one");
+        AUDITED.put("TensorFlowCrashSentinel.java :: Class.forName :: \"net.imagej.updater.util.UpdaterUtil\"",
+                "the Fiji updater, external and never included or relocated; imagej-tensorflow"
+                        + " names its native-library folder with the same class");
+        AUDITED.put("TensorFlowCrashSentinel.java :: getMethod :: \"getPlatform\"",
+                "a public static method on the external Fiji updater class, not a package name");
         AUDITED.put("TrackMateVersion.java :: Class.forName :: TRACKMATE_CLASS",
                 "fiji.plugin.trackmate.TrackMate, external");
         AUDITED.put("TrackMateVersion.java :: getField :: \"PLUGIN_NAME_VERSION\"",
