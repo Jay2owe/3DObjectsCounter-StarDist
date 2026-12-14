@@ -2,7 +2,7 @@
 
 Separate touching nuclei through a stack.
 
-[Run in Fiji](#run-in-fiji) | [Read and save results](#read-and-save-results) | [Worked example](#worked-example) | [Automation](#automation)
+[Run in Fiji](#run-in-fiji) | [Read and save results](#read-and-save-results) | [Worked example](#worked-example) | [Automation](#automation) | [Numerical results and CSV](Analysis.md)
 
 ## Install
 
@@ -30,7 +30,21 @@ Use the object number to match measurements to the labelled voxels. Count each l
 
 Try a stack with a single nucleus visible on three consecutive slices. Inspect its label on each slice. A successful link yields one object with the same ID across all three.
 
+### Example output
+
+The image contains four bright blocks on three consecutive planes. The bundled versatile fluorescence model found four objects. Their outlines are predictions, so their measured volumes can differ from the 192 voxels in each input block. Compare the detections with the input before interpreting the number as a cell count.
+
+| Label | Slices | Volume (pixel^3) | Mean | Detector_Quality_Mean |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | 222 | 167.568 | 0.709 |
+| 2 | 3 | 219 | 84.932 | 0.796 |
+| 4 | 3 | 204 | 43.382 | 0.831 |
+
+[Reproduce this table with the practice script](Analysis.md#worked-example).
+
 ## Automation
+
+[Run a self-contained Groovy example and export measurements](Analysis.md).
 
 Open **Plugins > New > Macro** in Fiji. Activate a fluorescence stack. This uses channel 1 and excludes objects touching the edges. Paste the command and choose **Run**.
 

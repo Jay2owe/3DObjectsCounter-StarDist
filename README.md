@@ -1,6 +1,6 @@
 # 3D Objects Counter - StarDist
 
-[**Fiji guide**](docs/FIJI.md) - Separate touching nuclei through a stack. [Read results](docs/FIJI.md#read-and-save-results) | [Automation](docs/FIJI.md#automation)
+[**Fiji guide**](docs/FIJI.md) - Separate touching nuclei through a stack. [Read results](docs/FIJI.md#read-and-save-results) | [Automation](docs/FIJI.md#automation) | [Numerical results and CSV](docs/Analysis.md)
 
 [![CI](https://github.com/Jay2owe/3DObjectsCounter-StarDist/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jay2owe/3DObjectsCounter-StarDist/actions/workflows/ci.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -180,7 +180,7 @@ intensity measurement off.
 ## Java API
 
 ```java
-OC3DSDParameters params = OC3DSDParameters.builder(stack)
+OC3DSDParameters params = OC3DSD.builder(stack)
         .channel(1)
         .probability(0.5)
         .overlap(0.4)
