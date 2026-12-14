@@ -1,5 +1,7 @@
 # 3D Objects Counter - StarDist
 
+[**Fiji guide**](docs/FIJI.md) - Separate touching nuclei through a stack. [Read results](docs/FIJI.md#read-and-save-results) | [Automation](docs/FIJI.md#automation)
+
 [![CI](https://github.com/Jay2owe/3DObjectsCounter-StarDist/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jay2owe/3DObjectsCounter-StarDist/actions/workflows/ci.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21933250.svg)](https://doi.org/10.5281/zenodo.21933250)
